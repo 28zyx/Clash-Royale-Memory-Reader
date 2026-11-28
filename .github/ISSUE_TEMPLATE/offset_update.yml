@@ -1,0 +1,33 @@
+name: Broken Offsets / Game Update
+description: Report broken memory offsets or vtable deltas after a Clash Royale update
+title: "[Offsets]: Broken after game update "
+labels: ["offsets", "reverse-engineering"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Clash Royale updates frequently shift `LogicCharacter`, `LogicKingTower`, or `LogicHitpointComponent` offsets.
+        If possible, run `python scan_mem.py`, `python find_towers.py`, and `python probe_tier_a.py` inside Training Camp and paste the output below.
+  - type: input
+    id: game_version
+    attributes:
+      label: Clash Royale Version / Build
+      placeholder: e.g. v160635013 (x86_64)
+    validations:
+      required: true
+  - type: checkboxes
+    id: symptoms
+    attributes:
+      label: What stopped working?
+      options:
+        - label: VTable discovery fails (`vptr_char` not found)
+        - label: Entities / Towers not detected
+        - label: HP values are wrong or missing
+        - label: Elixir / Hand / Deck values are wrong
+        - label: Match timer / phase is wrong
+  - type: textarea
+    id: probe_output
+    attributes:
+      label: Probe / Scanner Output
+      description: Output from `find_towers.py` or `probe_tier_a.py` (optional, very helpful).
+      render: shell

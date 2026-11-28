@@ -1,0 +1,26 @@
+# Local environment & secrets
+.env
+.env.local
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Large extracted APK / native binaries (keep repo lightweight)
+target/
+/mr
+*.apk
+*.so
+*.bin
+
+# Local screenshots / debug captures
+*.png
+
+# Editor / OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

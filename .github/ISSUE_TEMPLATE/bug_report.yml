@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a crash, connection issue, overlay bug, or unexpected behavior
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please fill in the details below so we can reproduce and fix it.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: e.g., The detector attaches to Ld9BoxHeadless.exe, but no entities appear on the radar.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Steps to reproduce the behavior.
+      placeholder: |
+        1. Start LDPlayer 9 with Clash Royale (x86_64)
+        2. Run `python main.py`
+        3. Enter Training Camp...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Please specify your OS, Python version, LDPlayer version, and Clash Royale version.
+      value: |
+        - **OS:** Windows 10 / 11
+        - **Python:** 3.xx
+        - **LDPlayer Version:** 9.x (Hyper-V: Off / On)
+        - **Clash Royale Version:** e.g. v160635013 (x86_64)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Dashboard Logs
+      description: Paste any relevant terminal output or Live Console logs (remove any personal file paths if needed).
+      render: shell

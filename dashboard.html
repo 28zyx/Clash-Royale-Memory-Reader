@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CR Memory Detector &amp; Overlay Console</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Consolas, sans-serif; background: #0d1117; color: #e6edf3; padding: 18px; }
+  h1 { margin: 0 0 12px; font-size: 18px; color: #58a6ff; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  button { padding: 8px 18px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .btn-start { background: #238636; color: #fff; }
+  .btn-stop { background: #da3633; color: #fff; }
+  .pill { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-family: Consolas, monospace; }
+  .grid { display: grid; grid-template-columns: 300px 1fr 280px 1fr; gap: 12px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; color: #8b949e; }
+  #radar { background: #1b2819; border: 2px solid #30363d; border-radius: 6px; display: block; margin: 0 auto; }
+  table { width: 100%; border-collapse: collapse; font-family: Consolas, monospace; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #21262d; }
+  .blue { color: #58a6ff; } .red { color: #ff7b72; }
+  #console { height: 480px; overflow-y: auto; font-family: Consolas, monospace; font-size: 12px; background: #010409; padding: 10px; border-radius: 6px; border: 1px solid #21262d; }
+  .log-SPAWN { color: #3fb950; } .log-DESPAWN { color: #d29922; } .log-WARN { color: #d29922; } .log-OK { color: #58a6ff; } .log-INFO { color: #8b949e; }
+</style>
+</head>
+<body>
+  <h1>Clash Royale Host-Memory Detector &amp; Overlay</h1>
+  <div class="bar">
+    <button class="btn-start" onclick="sendCmd('start')">START</button>
+    <button class="btn-stop" onclick="sendCmd('stop')">STOP</button>
+    <button style="background:#1f6feb;color:#fff" onclick="sendCmd('battle')">BATTLE</button>
+    <button style="background:#30363d;color:#e6edf3" onclick="sendCmd('ok')">OK</button>
+    <button style="background:#8957e5;color:#fff" onclick="sendCmd('play_again')">PLAY AGAIN</button>
+    <button style="background:#d29922;color:#000" onclick="sendCmd('ability')">ABILITY</button>
+    <div class="pill" id="st-status">Status: IDLE</div>
+    <div class="pill" id="st-crowns">Crowns: 0 - 0</div>
+    <div class="pill" id="st-clock">Time: --:--</div>
+    <div class="pill" id="st-phase">Phase: IDLE</div>
+    <div class="pill" id="st-my-elixir" style="color:#d2a8ff;">My Elixir: 5.0</div>
+    <div class="pill" id="st-hand" style="color:#58a6ff;">Hand: -</div>
+    <div class="pill" id="st-ms">Poll: 0.00 ms</div>
+    <div class="pill" id="st-ents">Entities: 0</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>Live 2D Arena (18x32)</h2>
+      <canvas id="radar" width="288" height="512"></canvas>
+    </div>
+    <div class="card">
+      <h2>Live Entities (18x32 Grid &amp; 1280x720 Ref)</h2>
+      <table>
+        <thead><tr><th>Entity</th><th>Team</th><th>HP</th><th>Grid (X, Y)</th></tr></thead>
+        <tbody id="ent-body"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Opponent Tracker (Live)</h2>
+      <div class="pill" id="opp-elixir" style="margin-bottom:10px;font-size:15px;color:#ff7b72;text-align:center;">Opp Elixir: --.- / 10</div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:6px;text-transform:uppercase;">Played Cards / Deck</div>
+      <div id="opp-cards" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:6px;text-transform:uppercase;">Recent Plays</div>
+      <div id="opp-log" style="font-family:Consolas,monospace;font-size:11px;color:#c9d1d9;max-height:260px;overflow-y:auto;"></div>
+    </div>
+    <div class="card">
+      <h2>Live Console</h2>
+      <div id="console"></div>
+    </div>
+  </div>
+<script>
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  const con = document.getElementById('console');
+  const canvas = document.getElementById('radar');
+  const ctx = canvas.getContext('2d');
+
+  let curMyTeam = 1;
+  function isMe(team) { return team === curMyTeam; }
+
+  function drawRadar(entities) {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    // 18x32 grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= 18; x++) {
+      const px = (x / 18) * W;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    }
+    for (let y = 0; y <= 32; y++) {
+      const py = (y / 32) * H;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+    }
+    // River + bridges
+    ctx.fillStyle = 'rgba(40, 130, 220, 0.35)';
+    ctx.fillRect(0, H * 0.468, W, H * 0.064);
+    ctx.fillStyle = '#8b6f47';
+    ctx.fillRect((2.5/18)*W, H*0.468, (2/18)*W, H*0.064);
+    ctx.fillRect((13.5/18)*W, H*0.468, (2/18)*W, H*0.064);
+
+    for (const e of entities) {
+      const px = (e.tile_x / 18) * W;
+      const py = (e.tile_y / 32) * H;
+      const r = e.is_tower ? 11 : 7;
+      const me = isMe(e.team);
+      ctx.strokeStyle = me ? '#58a6ff' : '#ff5555';
+      ctx.fillStyle = me ? 'rgba(88,166,255,0.25)' : 'rgba(255,85,85,0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = '10px Consolas';
+      ctx.fillText(e.name || String(e.gid % 1000), px + r + 2, py + 3);
+    }
+  }
+
+  function addLog(ev) {
+    const t = new Date(ev.ts * 1000).toISOString().substr(11, 12);
+    const d = document.createElement('div');
+    d.className = `log-${ev.level}`;
+    d.textContent = `[${t}] [${ev.level}] ${ev.msg}`;
+    con.appendChild(d);
+    if (con.children.length > 300) con.removeChild(con.firstChild);
+    con.scrollTop = con.scrollHeight;
+  }
+  function sendCmd(cmd) { ws.send(JSON.stringify({ cmd })); }
+  let lastDomUpdate = 0;
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'log') return addLog(msg);
+    if (msg.type === 'state') {
+      curMyTeam = msg.my_team ?? 1;
+      drawRadar(msg.entities);
+      const now = performance.now();
+      if (now - lastDomUpdate < 100) return;
+      lastDomUpdate = now;
+      const m = msg.match || {};
+      document.getElementById('st-status').textContent = `Status: ${m.status || (msg.attached ? 'LIVE' : 'IDLE')}`;
+      document.getElementById('st-crowns').textContent = `Crowns: ${m.own_crowns ?? 0} - ${m.enemy_crowns ?? 0}`;
+      document.getElementById('st-clock').textContent = `Time: ${m.clock || '--:--'}`;
+      document.getElementById('st-phase').textContent = `Phase: ${m.phase || 'IDLE'}`;
+      document.getElementById('st-my-elixir').textContent = `My Elixir: ${(m.my_elixir ?? 0).toFixed(1)}`;
+      const handStr = (m.my_hand && m.my_hand.length) ? `${m.my_hand.join(', ')} | Next: ${m.next_card || '-'}` : '-';
+      document.getElementById('st-hand').textContent = `Hand: ${handStr}`;
+      document.getElementById('st-ms').textContent = `Poll: ${msg.tick_ms.toFixed(2)} ms`;
+      document.getElementById('st-ents').textContent = `Entities: ${msg.entity_count}`;
+      const opp = msg.opponent || {};
+      document.getElementById('opp-elixir').textContent = `Opp Elixir: ${(opp.elixir ?? 0).toFixed(1)} / 10`;
+      const cardsEl = document.getElementById('opp-cards');
+      cardsEl.innerHTML = (opp.deck || []).map(c =>
+        `<span class="pill" style="border-color:#ff7b72;color:#ffb4a2;">${c.name} (${c.cost}e)</span>`
+      ).join('') || '<span style="color:#8b949e;font-size:12px;">Waiting for opponent play...</span>';
+      const oppLogEl = document.getElementById('opp-log');
+      oppLogEl.innerHTML = (opp.recent || []).slice(-12).reverse().map(r =>
+        `<div>[${r.clock}] ${r.name} (-${r.cost}e)</div>`
+      ).join('');
+      const tb = document.getElementById('ent-body');
+      tb.innerHTML = msg.entities.map(ent => {
+        const me = isMe(ent.team);
+        const cls = me ? 'blue' : 'red';
+        const team = me ? 'ME' : 'ENEMY';
+        const hp = ent.hp !== null && ent.hp !== undefined ? `${ent.hp}/${ent.max_hp}` : '-';
+        return `<tr><td>${ent.name || ent.gid}</td><td class="${cls}">${team}</td><td>${hp}</td><td>(${ent.tile_x.toFixed(2)}, ${ent.tile_y.toFixed(2)})</td></tr>`;
+      }).join('');
+    }
+  };
+  drawRadar([]);
+</script>
+</body>
+</html>
