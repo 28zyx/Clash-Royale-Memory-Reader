@@ -59,7 +59,8 @@ flowchart LR
     SRV -->|WebSocket /ws| OVL
 ```
 
-- Deep dive into the memory pipeline & WebSocket protocol: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+- Architecture (Simple & Advanced modes): **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+- Interactive Figma / FigJam Diagram: **[Clash Royale Memory Reader — Architecture](https://www.figma.com/board/nxmvJeq3Y1PBmfkOGOjyRJ)**
 - Verified struct layouts, vtable deltas & re-offsetting guide: **[docs/MEMORY_OFFSETS.md](docs/MEMORY_OFFSETS.md)**
 
 ---
