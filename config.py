@@ -1,4 +1,4 @@
-"""Centralized configuration loader for clash-royale-mem.
+"""Centralized configuration loader for Clash Royale Memory Reader.
 
 Reads settings from environment variables and an optional local `.env` file
 in the project root (no external dependencies required).

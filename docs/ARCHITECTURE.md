@@ -1,6 +1,6 @@
 # System Architecture
 
-This document explains how `clash-royale-mem` extracts live game state from LDPlayer 9 without injecting code into Android, and how data flows to the web dashboard and desktop overlay.
+This document explains how **Clash Royale Memory Reader** extracts live game state from LDPlayer 9 without injecting code into Android, and how data flows to the web dashboard and desktop overlay.
 
 ---
 

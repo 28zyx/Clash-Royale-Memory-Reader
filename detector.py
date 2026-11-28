@@ -1,12 +1,12 @@
 import ctypes
 import ctypes.wintypes as w
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 import struct
 import threading
 import time
 import numpy as np
 import psutil
+from config import CSV_DIR
 from csv_loader import build_gid_card_map
 from guest_resolver import GuestNameResolver
 
@@ -92,7 +92,7 @@ class DetectorEngine:
         self.hp_by_poff = {}     # (parent_gva & 0xfff) -> list[(hp_host_addr, hp, max_hp)]
         self.my_team = 1         # Auto-detected from tick 0 via KingTower queue_size == 4
         self.last_tick_ms = 0.0
-        self._gid_cards = build_gid_card_map(Path(__file__).resolve().parent / "csv_logic")
+        self._gid_cards = build_gid_card_map(CSV_DIR)
         self._resolver = GuestNameResolver()
         self._resolving = set()
 

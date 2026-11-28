@@ -16,6 +16,9 @@ target/
 *.so
 *.bin
 
+# Duplicate / local data folders
+csv_logic/csv_logic/
+
 # Local screenshots / debug captures
 *.png
 

@@ -1,7 +1,6 @@
 import asyncio
 import json
 import subprocess
-from pathlib import Path
 from aiohttp import web
 
 from config import ADB_PATH, ADB_SERIAL, BASE_DIR, HOST, PORT

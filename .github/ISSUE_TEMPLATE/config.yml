@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Architecture & Setup Docs
-    url: https://github.com/28zyx/clash-royale-mem/blob/main/docs/ARCHITECTURE.md
+    url: https://github.com/28zyx/clash-royale-memory-reader/blob/main/docs/ARCHITECTURE.md
     about: Read how host-memory scanning and configuration work before opening an issue.
   - name: Memory Offsets & Re-Offsetting Guide
-    url: https://github.com/28zyx/clash-royale-mem/blob/main/docs/MEMORY_OFFSETS.md
+    url: https://github.com/28zyx/clash-royale-memory-reader/blob/main/docs/MEMORY_OFFSETS.md
     about: Learn how to verify and update offsets after a Clash Royale patch.

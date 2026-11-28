@@ -1,4 +1,4 @@
-# Clash Royale Host-Memory Telemetry, Dashboard & Overlay
+# Clash Royale Memory Reader
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg?logo=windows&logoColor=white)](#requirements)
@@ -81,8 +81,8 @@ flowchart LR
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/28zyx/clash-royale-mem.git
-   cd clash-royale-mem
+   git clone https://github.com/28zyx/clash-royale-memory-reader.git
+   cd clash-royale-memory-reader
    ```
 
 2. **Create a virtual environment & install dependencies:**
@@ -128,7 +128,7 @@ flowchart LR
 ## Project Structure
 
 ```text
-clash-royale-mem/
+clash-royale-memory-reader/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml          # Bug report issue form
